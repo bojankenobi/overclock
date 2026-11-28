@@ -591,6 +591,18 @@ app.get('/api/init', async (_req, res) => {
       loadStoryLeaderboard(),
     ]);
 
+    const bossDmgKey = `raid:boss:${seedDate}`;
+    const bossMaxHp = 5000;
+    const rawBossDmg = await redis.get(bossDmgKey).catch(() => null);
+    const totalDamage = Math.max(0, Number(rawBossDmg ?? 0) || 0);
+    const bossStatus = {
+      name: 'OMEGA MELTDOWN',
+      maxHp: bossMaxHp,
+      currentHp: Math.max(0, bossMaxHp - totalDamage),
+      totalDamage,
+      defeated: totalDamage >= bossMaxHp,
+    };
+
     const myPillars = await loadUserPillars(userId);
     const payload: InitResponse = {
       postId: context.postId ?? '',
@@ -608,6 +620,7 @@ app.get('/api/init', async (_req, res) => {
       overallLeaderboard,
       storyLeaderboard,
       myPillars,
+      bossStatus,
       ...(customPuzzle ? { customPuzzle } : {}),
     };
     res.json(payload);
@@ -1009,8 +1022,22 @@ app.post('/api/complete', async (req, res) => {
       totalPlayers = card;
     }
 
+    const bossDmgKey = `raid:boss:${seedDate}`;
+    const bossMaxHp = 5000;
+    const dmgDealt = Math.max(50, earnedPower);
+    const totalBossDamage = await redis.incrBy(bossDmgKey, dmgDealt).catch(() => dmgDealt);
+    const bossStatus = {
+      name: 'OMEGA MELTDOWN',
+      maxHp: bossMaxHp,
+      currentHp: Math.max(0, bossMaxHp - totalBossDamage),
+      totalDamage: totalBossDamage,
+      defeated: totalBossDamage >= bossMaxHp,
+      damageDealt: dmgDealt,
+    };
+
     const response: CompleteRunResponse = {
       streakData: prev,
+      bossStatus,
       hints,
       earnedHints,
       earnedCycles,

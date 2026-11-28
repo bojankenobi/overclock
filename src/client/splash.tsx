@@ -329,6 +329,39 @@ function SplashApp() {
               );
             })}
           </div>
+
+          {initData?.bossStatus && (
+            <div className="mt-1 px-2.5 py-1.5 rounded-md bg-[#1B0D14]/85 border border-[#FF3B5C]/40 flex flex-col gap-1 font-mono text-[10px]">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#FF5C77] font-bold tracking-wider">
+                  ☠️ RAID BOSS: {initData.bossStatus.name}
+                </span>
+                <span className="text-slate-300 tabular-nums">
+                  {initData.bossStatus.defeated
+                    ? 'DEFEATED'
+                    : `${initData.bossStatus.currentHp}/${initData.bossStatus.maxHp} HP`}
+                </span>
+              </div>
+              <div className="w-full h-1.5 rounded-full bg-slate-900 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${
+                    initData.bossStatus.defeated
+                      ? 'bg-[#00FF88]'
+                      : 'bg-gradient-to-r from-[#FF3B5C] to-[#FFB800]'
+                  }`}
+                  style={{
+                    width: `${Math.max(
+                      0,
+                      Math.min(
+                        100,
+                        Math.round((initData.bossStatus.currentHp / initData.bossStatus.maxHp) * 100)
+                      )
+                    )}%`,
+                  }}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </div>
 

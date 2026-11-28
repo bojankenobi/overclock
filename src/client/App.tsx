@@ -98,6 +98,7 @@ import {
   InitResponse,
   KERNEL_SECTORS,
   KernelSectorSpec,
+  CommunityBossStatus,
   LeaderboardEntry,
   OverallLeaderboardEntry,
   OverclockLeaderboardEntry,
@@ -456,6 +457,7 @@ export default function App() {
   const [blitzLeaderboard, setBlitzLeaderboard] = useState<BlitzLeaderboardEntry[]>([]);
   const [challengeLeaderboard, setChallengeLeaderboard] = useState<ChallengeLeaderboardEntry[]>([]);
   const [overallLeaderboard, setOverallLeaderboard] = useState<OverallLeaderboardEntry[]>([]);
+  const [bossStatus, setBossStatus] = useState<CommunityBossStatus | null>(null);
   const [myPillars, setMyPillars] = useState<ComponentPillarScores>({});
   const [economy, setEconomy] = useState<PlayerEconomy>(DEFAULT_ECONOMY);
   const [username, setUsername] = useState<string | null>(null);
@@ -946,6 +948,7 @@ export default function App() {
         setBlitzLeaderboard(data.blitzLeaderboard ?? []);
         setOverallLeaderboard(data.overallLeaderboard ?? []);
         setStoryLeaderboard(data.storyLeaderboard ?? []);
+        if (data.bossStatus) setBossStatus(data.bossStatus);
         if (data.myPillars) {
           setMyPillars(data.myPillars);
         }
@@ -1393,6 +1396,7 @@ export default function App() {
             setChallengeLeaderboard(data.challengeLeaderboard ?? []);
             setOverallLeaderboard(data.overallLeaderboard ?? []);
         setStoryLeaderboard(data.storyLeaderboard ?? []);
+        if (data.bossStatus) setBossStatus(data.bossStatus);
         if (data.myPillars) {
           setMyPillars(data.myPillars);
         }
@@ -1630,6 +1634,7 @@ export default function App() {
           setOverclockLeaderboard(data.overclockLeaderboard);
           setOverallLeaderboard(data.overallLeaderboard ?? []);
         setStoryLeaderboard(data.storyLeaderboard ?? []);
+        if (data.bossStatus) setBossStatus(data.bossStatus);
         if (data.myPillars) {
           setMyPillars(data.myPillars);
         }
@@ -1820,6 +1825,7 @@ export default function App() {
         setOverclockLeaderboard(data.overclockLeaderboard);
         setOverallLeaderboard(data.overallLeaderboard ?? []);
         setStoryLeaderboard(data.storyLeaderboard ?? []);
+        if (data.bossStatus) setBossStatus(data.bossStatus);
         if (data.myPillars) {
           setMyPillars(data.myPillars);
         }
@@ -4905,6 +4911,39 @@ export default function App() {
                         );
                       })()}
 
+                      {bossStatus && (
+                        <div className="px-3 py-2.5 bg-gradient-to-r from-[#1F0D15] to-[#140B18] border-b border-[#FF3B5C]/35 flex flex-col gap-1.5 font-mono">
+                          <div className="flex items-center justify-between text-[11px]">
+                            <span className="text-[#FF5C77] font-bold tracking-wider">
+                              ☠️ DAILY RAID BOSS: {bossStatus.name}
+                            </span>
+                            <span className={bossStatus.defeated ? 'text-[#00FF88] font-bold' : 'text-slate-200 tabular-nums'}>
+                              {bossStatus.defeated ? 'DEFEATED!' : `${bossStatus.currentHp} / ${bossStatus.maxHp} HP`}
+                            </span>
+                          </div>
+                          <div className="w-full h-2 rounded-full bg-slate-900/90 overflow-hidden border border-[#FF3B5C]/25">
+                            <div
+                              className={`h-full rounded-full transition-all duration-500 ${
+                                bossStatus.defeated
+                                  ? 'bg-[#00FF88]'
+                                  : 'bg-gradient-to-r from-[#FF3B5C] via-[#FF7A00] to-[#FFB800]'
+                              }`}
+                              style={{
+                                width: `${Math.max(
+                                  0,
+                                  Math.min(100, Math.round((bossStatus.currentHp / bossStatus.maxHp) * 100))
+                                )}%`,
+                              }}
+                            />
+                          </div>
+                          <div className="text-[10px] text-slate-400">
+                            {bossStatus.defeated
+                              ? 'Community stabilized the mainframe today!'
+                              : 'Every Daily, Challenge, Overclock & Blitz clear deals damage together.'}
+                          </div>
+                        </div>
+                      )}
+
                       {(() => {
                         const lvl = getPlayerLevelInfo(economy.powerScore);
                         return (
@@ -5487,7 +5526,9 @@ export default function App() {
                   <div className="flex items-center gap-2 min-w-0">
                     <h2 className="font-display text-xl font-bold tracking-tight text-white">
                       {isStoryMode
-                        ? `SECTOR 0${activeSector}/06`
+                        ? activeSector === 6
+                          ? 'FINAL BOSS · OMEGA CORE'
+                          : `SECTOR 0${activeSector}/06`
                         : level.mode === 'challenge'
                           ? `CHALLENGE #${level.dayNumber}`
                           : level.mode === 'overclock'

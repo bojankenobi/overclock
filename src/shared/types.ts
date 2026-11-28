@@ -306,6 +306,15 @@ export interface StoryLeaderboardEntry {
   timeMs: number;
 }
 
+export interface CommunityBossStatus {
+  name: string;
+  maxHp: number;
+  currentHp: number;
+  totalDamage: number;
+  defeated: boolean;
+  damageDealt?: number;
+}
+
 export interface InitResponse {
   postId: string;
   subredditName: string;
@@ -322,6 +331,7 @@ export interface InitResponse {
   overallLeaderboard: OverallLeaderboardEntry[];
   storyLeaderboard?: StoryLeaderboardEntry[];
   myPillars?: ComponentPillarScores;
+  bossStatus?: CommunityBossStatus;
   customPuzzle?: CustomPuzzlePayload;
 }
 
@@ -358,6 +368,7 @@ export interface CompleteRunRequest {
 
 export interface CompleteRunResponse {
   streakData: StreakData;
+  bossStatus?: CommunityBossStatus;
   hints: number;
   earnedHints: number;
   earnedCycles: number;
