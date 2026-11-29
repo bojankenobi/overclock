@@ -264,6 +264,13 @@ export function ArenaModal({
                         >
                           Refund
                         </button>
+                      ) : d.targetUsername && (!username || d.targetUsername.toLowerCase() !== username.toLowerCase()) ? (
+                        <span
+                          title={`Reserved for u/${d.targetUsername}`}
+                          className="px-2.5 py-1.5 rounded-lg bg-slate-900/80 border border-slate-800 text-[11px] text-slate-500 font-mono shrink-0"
+                        >
+                          Locked
+                        </span>
                       ) : (
                         <button
                           type="button"

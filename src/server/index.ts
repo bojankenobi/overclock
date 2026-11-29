@@ -1418,6 +1418,19 @@ app.post('/api/duels/resolve', async (req, res) => {
       challengerName = 'Redditor';
     }
 
+    if (
+      duel.targetUsername &&
+      duel.targetUsername.toLowerCase() !== challengerName.toLowerCase()
+    ) {
+      res.status(403).json({
+        ok: false,
+        economy: challengerEcon,
+        overallLeaderboard: [],
+        error: `This duel is reserved for u/${duel.targetUsername}`,
+      } satisfies ResolveDuelResponse);
+      return;
+    }
+
     const challengerWon = didChallengerWin(duel.mode, duel.creatorMetrics, metrics);
     const creatorEcon = await loadUserEconomy(duel.creatorId);
 
