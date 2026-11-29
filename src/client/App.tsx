@@ -469,6 +469,7 @@ export default function App() {
     }
   });
   const [editingRigName, setEditingRigName] = useState<boolean>(false);
+  const [statsPanelTab, setStatsPanelTab] = useState<'leaderboard' | 'stats'>('leaderboard');
   const [showArmory, setShowArmory] = useState<boolean>(false);
   const [showArena, setShowArena] = useState<boolean>(false);
   const [arenaTargetUser, setArenaTargetUser] = useState<string | null>(null);
@@ -4044,17 +4045,17 @@ export default function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.14 }}
               onClick={() => setShowHelp(false)}
-              className="absolute inset-0 z-30 bg-[#090B10]/40"
+              className="absolute inset-0 z-40 flex items-center justify-center bg-[#090B10]/70 backdrop-blur-sm p-4"
             >
               <motion.div
                 role="dialog"
                 aria-label="Keyboard Controls"
-                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                initial={{ opacity: 0, y: 6, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="absolute top-3 right-3 sm:right-5 w-72 rounded-xl cyber-panel p-4 flex flex-col gap-3"
+                className="w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-xl cyber-panel p-4 sm:p-5 flex flex-col gap-3"
               >
                 <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
                   <h2 className="font-display text-sm font-semibold text-white">
@@ -4447,49 +4448,67 @@ export default function App() {
                 className="w-full max-w-lg max-h-[calc(100%-1rem)] overflow-y-auto rounded-xl cyber-panel p-4 sm:p-5 flex flex-col gap-3.5"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3 shrink-0">
-                  <div className="flex items-baseline gap-2.5 min-w-0">
-                    <h2 className="font-display text-base sm:text-lg font-bold tracking-tight text-white">
-                      Player Stats
-                    </h2>
-                    <span className="font-mono text-xs text-slate-400 tabular-nums truncate">
-                      {playerStats.totalSolved === 1
-                        ? '1 Solved'
-                        : `${playerStats.totalSolved} Solved`}
-                    </span>
+                  <div className="inline-flex items-center rounded-lg bg-[#0A0E17] border border-slate-800 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setStatsPanelTab('leaderboard')}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                        statsPanelTab === 'leaderboard'
+                          ? 'bg-[#182235] text-[#00F0FF] shadow-[0_0_12px_rgba(0,240,255,0.18)]'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <Trophy className="w-3.5 h-3.5" />
+                      <span>Leaderboard</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setStatsPanelTab('stats')}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                        statsPanelTab === 'stats'
+                          ? 'bg-[#182235] text-[#00FF88]'
+                          : 'text-slate-400 hover:text-slate-200'
+                      }`}
+                    >
+                      <BarChart3 className="w-3.5 h-3.5" />
+                      <span>My Stats</span>
+                    </button>
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
-                    <div
-                      role="group"
-                      aria-label="Stats mode filter"
-                      className="inline-flex items-center rounded-md bg-[#0A0E17] border border-slate-800 p-0.5"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setStatsMode('standard')}
-                        aria-pressed={statsMode === 'standard'}
-                        className={`px-2 py-1 text-[11px] font-medium rounded-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/60 ${
-                          statsMode === 'standard'
-                            ? 'bg-[#182235] text-[#00F0FF]'
-                            : 'text-slate-400 hover:text-slate-200'
-                        }`}
+                    {statsPanelTab === 'stats' && (
+                      <div
+                        role="group"
+                        aria-label="Stats mode filter"
+                        className="inline-flex items-center rounded-md bg-[#0A0E17] border border-slate-800 p-0.5"
                       >
-                        Daily
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setStatsMode('challenge')}
-                        aria-pressed={statsMode === 'challenge'}
-                        className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4460]/70 ${
-                          statsMode === 'challenge'
-                            ? 'bg-[#2C131C] text-[#FF5C77]'
-                            : 'text-slate-400 hover:text-slate-200'
-                        }`}
-                      >
-                        <Flame className="w-3 h-3" />
-                        <span>Challenge</span>
-                      </button>
-                    </div>
+                        <button
+                          type="button"
+                          onClick={() => setStatsMode('standard')}
+                          aria-pressed={statsMode === 'standard'}
+                          className={`px-2 py-1 text-[11px] font-medium rounded-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00F0FF]/60 ${
+                            statsMode === 'standard'
+                              ? 'bg-[#182235] text-[#00F0FF]'
+                              : 'text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          Daily
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setStatsMode('challenge')}
+                          aria-pressed={statsMode === 'challenge'}
+                          className={`inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium rounded-sm transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF4460]/70 ${
+                            statsMode === 'challenge'
+                              ? 'bg-[#2C131C] text-[#FF5C77]'
+                              : 'text-slate-400 hover:text-slate-200'
+                          }`}
+                        >
+                          <Flame className="w-3 h-3" />
+                          <span>Hard</span>
+                        </button>
+                      </div>
+                    )}
 
                     <button
                       type="button"
@@ -4502,6 +4521,8 @@ export default function App() {
                   </div>
                 </div>
 
+                {statsPanelTab === 'stats' && (
+                <>
                 {/* 4-Metric Summary Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
                   <div className="rounded-lg bg-[#0A0E17] border border-slate-800/80 p-3 flex flex-col gap-1">
@@ -4811,8 +4832,11 @@ export default function App() {
                     </ul>
                   )}
                 </div>
+                </>
+                )}
 
                 {/* Subreddit Leaderboard (6 Modes: Overall + Story + 4 Arcade/Daily Modes) */}
+                {statsPanelTab === 'leaderboard' && (
                 <div className="rounded-lg bg-[#0A0E17] border border-slate-800/80 overflow-hidden">
                   <div className="flex items-center justify-between gap-2 px-3 py-2 border-b border-slate-800/80 flex-wrap">
                     <div className="flex items-center gap-1 flex-wrap">
@@ -5203,6 +5227,7 @@ export default function App() {
                     </ul>
                   )}
                 </div>
+                )}
               </motion.div>
             </motion.div>
           )}

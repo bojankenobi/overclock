@@ -63,3 +63,28 @@ body,
 .neon-wordmark {
   text-shadow: 0 0 14px rgba(0, 240, 255, 0.38);
 }
+
+/* Sleek dark neon scrollbars across desktop & mobile */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 240, 255, 0.28) #090d16;
+}
+
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+*::-webkit-scrollbar-track {
+  background: #090d16;
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(0, 240, 255, 0.26);
+  border-radius: 9999px;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(0, 240, 255, 0.52);
+}
