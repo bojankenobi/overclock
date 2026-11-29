@@ -4045,7 +4045,7 @@ export default function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.14 }}
               onClick={() => setShowHelp(false)}
-              className="absolute inset-0 z-40 flex items-center justify-center bg-[#090B10]/70 backdrop-blur-sm p-4"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/80 backdrop-blur-md p-3 sm:p-4"
             >
               <motion.div
                 role="dialog"
@@ -4055,7 +4055,7 @@ export default function App() {
                 exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-sm max-h-[85vh] overflow-y-auto rounded-xl cyber-panel p-4 sm:p-5 flex flex-col gap-3"
+                className="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-xl cyber-panel p-4 sm:p-5 flex flex-col gap-3"
               >
                 <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
                   <h2 className="font-display text-sm font-semibold text-white">
@@ -4435,7 +4435,7 @@ export default function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.16 }}
               onClick={() => setShowStats(false)}
-              className="absolute inset-0 z-40 flex items-center justify-center bg-[#090B10]/75 backdrop-blur-sm p-3 sm:p-4"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/85 backdrop-blur-md p-2.5 sm:p-4"
             >
               <motion.div
                 role="dialog"
@@ -4445,7 +4445,7 @@ export default function App() {
                 exit={{ opacity: 0, scale: 0.96, y: 8 }}
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-lg max-h-[calc(100%-1rem)] overflow-y-auto rounded-xl cyber-panel p-4 sm:p-5 flex flex-col gap-3.5"
+                className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-xl cyber-panel p-4 sm:p-5 flex flex-col gap-3.5"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3 shrink-0">
                   <div className="inline-flex items-center rounded-lg bg-[#0A0E17] border border-slate-800 p-0.5">
