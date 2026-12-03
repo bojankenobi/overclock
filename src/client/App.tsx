@@ -4134,17 +4134,17 @@ export default function App() {
               exit={{ opacity: 0 }}
               transition={{ duration: 0.14 }}
               onClick={() => setShowSettings(false)}
-              className="absolute inset-0 z-30 bg-[#090B10]/40"
+              className="fixed inset-0 z-50 flex items-center justify-center bg-[#090B10]/85 backdrop-blur-md p-3 sm:p-4"
             >
               <motion.div
                 role="dialog"
                 aria-label="Settings"
-                initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                initial={{ opacity: 0, y: 6, scale: 0.96 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                exit={{ opacity: 0, y: 6, scale: 0.96 }}
                 transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="absolute top-3 right-3 sm:right-5 w-80 max-w-[calc(100vw-1.5rem)] rounded-xl bg-[#0F141F] border border-slate-800 shadow-2xl p-4 flex flex-col gap-3.5"
+                className="w-full max-w-sm max-h-[90vh] overflow-y-auto overflow-x-hidden rounded-xl cyber-panel p-4 sm:p-5 flex flex-col gap-3.5"
               >
                 <div className="flex items-center justify-between border-b border-slate-800/80 pb-2.5">
                   <h2 className="font-display text-sm font-semibold text-white">
@@ -4445,7 +4445,7 @@ export default function App() {
                 exit={{ opacity: 0, scale: 0.96, y: 8 }}
                 transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
                 onClick={(e) => e.stopPropagation()}
-                className="w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-xl cyber-panel p-4 sm:p-5 flex flex-col gap-3.5"
+                className="w-full max-w-xl max-h-[92vh] overflow-hidden rounded-xl cyber-panel p-4 sm:p-5 flex flex-col gap-3.5"
               >
                 <div className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3 shrink-0">
                   <div className="inline-flex items-center rounded-lg bg-[#0A0E17] border border-slate-800 p-0.5">
@@ -4521,6 +4521,7 @@ export default function App() {
                   </div>
                 </div>
 
+                <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-3.5 pr-0.5">
                 {statsPanelTab === 'stats' && (
                 <>
                 {/* 4-Metric Summary Strip */}
@@ -4726,14 +4727,14 @@ export default function App() {
 
                 {/* Overclock Arcade Personal Records Banner (when player has completed >= 1 run) */}
                 {(streakData.overclockStats?.totalRuns ?? 0) > 0 && (
-                  <div className="rounded-lg bg-[#160E24] border border-[#A855F7]/30 px-3 py-2.5 flex items-center justify-between gap-3 shrink-0">
+                  <div className="rounded-lg bg-[#160E24] border border-[#A855F7]/30 px-3 py-2.5 flex flex-wrap items-center justify-between gap-2 shrink-0">
                     <div className="flex items-center gap-2 min-w-0">
                       <Zap className="w-3.5 h-3.5 text-[#C084FC] shrink-0" />
                       <span className="text-xs font-medium text-slate-100 whitespace-nowrap">
                         Overclock Arcade
                       </span>
                     </div>
-                    <div className="flex items-center gap-3 font-mono text-[11px] tabular-nums shrink-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 font-mono text-[11px] tabular-nums">
                       <span className="text-slate-300">
                         Best{' '}
                         <span className="text-[#C084FC] font-semibold">
@@ -5040,7 +5041,7 @@ export default function App() {
                         </p>
                       ) : (
                         <>
-                        <ul className="divide-y divide-slate-800/60 max-h-64 overflow-y-auto">
+                        <ul className="divide-y divide-slate-800/60">
                           {overallLeaderboard.slice(0, 10).map((entry) => {
                             const entryLvl = getPlayerLevelInfo(entry.powerScore);
                             const isMe = username && entry.username === username;
@@ -5228,6 +5229,7 @@ export default function App() {
                   )}
                 </div>
                 )}
+                </div>
               </motion.div>
             </motion.div>
           )}

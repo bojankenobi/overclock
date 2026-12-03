@@ -242,10 +242,35 @@ export function pickNextOverclockTarget(
   cursor: GridCoord,
   seedNonce: number
 ): GridCoord {
-  const candidates = reachable.filter((c) => {
+  // Compute live BFS reachability directly from current cursor so the spawned orb
+  // is ALWAYS 100% reachable from the player's current position & elevation.
+  const liveVisited = new Set<string>([coordKey(cursor.x, cursor.y, cursor.level)]);
+  const liveQueue: GridCoord[] = [cursor];
+  const liveReachable: GridCoord[] = [];
+  while (liveQueue.length > 0) {
+    const cur = liveQueue.shift()!;
+    const tile = tiles[cur.y]?.[cur.x];
+    if (!tile) continue;
+    for (const dir of ALL_DIRS) {
+      const nxt = tryStep(tiles, cur.x, cur.y, cur.level, dir, tile);
+      if (!nxt) continue;
+      const k = coordKey(nxt.x, nxt.y, nxt.level);
+      if (!liveVisited.has(k)) {
+        liveVisited.add(k);
+        liveQueue.push(nxt);
+        liveReachable.push(nxt);
+      }
+    }
+  }
+
+  const baseReachable = liveReachable.length > 0 ? liveReachable : reachable;
+  const candidates = baseReachable.filter((c) => {
     if (c.x === cursor.x && c.y === cursor.y && c.level === cursor.level) return false;
-    const t = tiles[c.y][c.x].type;
-    return t === 'floor' || t === 'platform';
+    const tile = tiles[c.y]?.[c.x];
+    if (!tile) return false;
+    if (tile.type !== 'floor' && tile.type !== 'platform') return false;
+    // Ensure target tile is not a dead-end (has at least 1 valid outgoing step)
+    return ALL_DIRS.some((dir) => tryStep(tiles, c.x, c.y, c.level, dir, tile) !== null);
   });
 
   if (candidates.length === 0) return cursor;
