@@ -4524,6 +4524,141 @@ export default function App() {
                 <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-3.5 pr-0.5">
                 {statsPanelTab === 'stats' && (
                 <>
+                {/* System Rig, Level & XP */}
+                {(() => {
+                  const lvl = getPlayerLevelInfo(economy.powerScore);
+                  return (
+                    <div className="rounded-lg px-3 py-2.5 bg-gradient-to-r from-[#0D1526] to-[#111C33] border border-slate-800/80 flex flex-col gap-1.5 font-mono shrink-0">
+                      <div className="flex items-center justify-between text-[10px]">
+                        <span className="text-slate-400">SYSTEM RIG:</span>
+                        {editingRigName ? (
+                          <form
+                            onSubmit={(e) => {
+                              e.preventDefault();
+                              const trimmed = rigName.trim().slice(0, 18) || 'RIG-01';
+                              setRigName(trimmed);
+                              try {
+                                localStorage.setItem('overclock_rig_name', trimmed);
+                              } catch {}
+                              setEditingRigName(false);
+                            }}
+                            className="flex items-center gap-1"
+                          >
+                            <input
+                              type="text"
+                              value={rigName}
+                              maxLength={18}
+                              onChange={(e) => setRigName(e.target.value)}
+                              className="w-28 px-1.5 py-0.5 rounded bg-slate-900 border border-[#00F0FF]/50 text-[#00F0FF] text-[10px] outline-none"
+                              autoFocus
+                            />
+                            <button
+                              type="submit"
+                              className="px-1.5 py-0.5 rounded bg-[#00F0FF]/20 text-[#00F0FF] hover:bg-[#00F0FF]/30 cursor-pointer"
+                            >
+                              Save
+                            </button>
+                          </form>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setEditingRigName(true)}
+                            className="text-[#00F0FF] hover:underline cursor-pointer font-semibold"
+                            title="Rename your PC / Grid"
+                          >
+                            {rigName} ✎
+                          </button>
+                        )}
+                      </div>
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="flex items-center gap-2">
+                          <span className="px-1.5 py-0.5 rounded bg-[#00F0FF]/15 border border-[#00F0FF]/40 text-[#00F0FF] font-bold text-[10px]">
+                            LVL {lvl.level}
+                          </span>
+                          <span className="text-slate-100 font-semibold">{lvl.title}</span>
+                        </span>
+                        <span className="text-[10px] text-slate-400 tabular-nums">
+                          {lvl.currentXp} / {lvl.nextLevelXp} XP
+                        </span>
+                      </div>
+                      <div className="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#00F0FF] to-[#00FF88] transition-all duration-300"
+                          style={{ width: `${lvl.progressPct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                {/* Daily Community Raid Boss */}
+                {bossStatus && (
+                  <div className="rounded-lg px-3 py-2.5 bg-gradient-to-r from-[#1F0D15] to-[#140B18] border border-[#FF3B5C]/35 flex flex-col gap-1.5 font-mono shrink-0">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="text-[#FF5C77] font-bold tracking-wider">
+                        ☠️ DAILY RAID BOSS: {bossStatus.name}
+                      </span>
+                      <span className={bossStatus.defeated ? 'text-[#00FF88] font-bold shrink-0' : 'text-slate-200 tabular-nums shrink-0'}>
+                        {bossStatus.defeated ? 'DEFEATED!' : `${bossStatus.currentHp} / ${bossStatus.maxHp} HP`}
+                      </span>
+                    </div>
+                    <div className="w-full h-2 rounded-full bg-slate-900/90 overflow-hidden border border-[#FF3B5C]/25">
+                      <div
+                        className={`h-full rounded-full transition-all duration-500 ${
+                          bossStatus.defeated
+                            ? 'bg-[#00FF88]'
+                            : 'bg-gradient-to-r from-[#FF3B5C] via-[#FF7A00] to-[#FFB800]'
+                        }`}
+                        style={{
+                          width: `${Math.max(
+                            0,
+                            Math.min(100, Math.round((bossStatus.currentHp / bossStatus.maxHp) * 100))
+                          )}%`,
+                        }}
+                      />
+                    </div>
+                  </div>
+                )}
+
+                {/* 5-Pillar Architect Score Breakdown */}
+                {(() => {
+                  const pillarList = [
+                    { id: 'mobo', label: 'MOBO', val: myPillars.mobo ?? 0 },
+                    { id: 'ram', label: 'RAM', val: myPillars.ram ?? 0 },
+                    { id: 'ssd', label: 'SSD', val: myPillars.ssd ?? 0 },
+                    { id: 'gpu', label: 'GPU', val: myPillars.gpu ?? 0 },
+                    { id: 'cpu', label: 'CPU', val: myPillars.cpu ?? 0 },
+                  ];
+                  const total = pillarList.reduce((acc, p) => acc + p.val, 0);
+                  const weakest = [...pillarList].sort((a, b) => a.val - b.val)[0];
+                  return (
+                    <div className="rounded-lg px-3 py-2 bg-[#0D1320] border border-slate-800/80 flex flex-col gap-1.5 font-mono text-[10px] shrink-0">
+                      <div className="flex items-center justify-between">
+                        <span className="text-slate-400">5-PILLAR ARCHITECT SCORE</span>
+                        <span className="text-[#00FF88] font-bold">{total} PTS</span>
+                      </div>
+                      <div className="grid grid-cols-5 gap-1 text-center">
+                        {pillarList.map((p) => (
+                          <div
+                            key={p.id}
+                            className={`rounded px-1 py-0.5 border ${
+                              p.val > 0
+                                ? 'bg-[#08241C]/70 border-[#00FF88]/35 text-[#00FF88]'
+                                : 'bg-[#121826] border-slate-800 text-slate-500'
+                            }`}
+                          >
+                            <div className="text-[9px] opacity-80">{p.label}</div>
+                            <div className="font-bold tabular-nums">{p.val}</div>
+                          </div>
+                        ))}
+                      </div>
+                      <div className="text-[10px] text-[#FFB800]">
+                        Weakest link: <strong>{weakest.label}</strong> ({weakest.val} pts) — beat your record to climb!
+                      </div>
+                    </div>
+                  );
+                })()}
+
                 {/* 4-Metric Summary Strip */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 shrink-0">
                   <div className="rounded-lg bg-[#0A0E17] border border-slate-800/80 p-3 flex flex-col gap-1">
@@ -4874,8 +5009,8 @@ export default function App() {
                         Play Story Mode to post your Sector, Attempts &amp; Time!
                       </p>
                     ) : (
-                      <ul className="divide-y divide-slate-800/60 max-h-36 overflow-y-auto">
-                        {storyLeaderboard.slice(0, 5).map((entry) => (
+                      <ul className="divide-y divide-slate-800/60">
+                        {storyLeaderboard.slice(0, 10).map((entry) => (
                           <li
                             key={`${entry.rank}-${entry.username}`}
                             className="flex items-center justify-between px-3 py-1.5 font-mono text-xs tabular-nums"
@@ -4897,144 +5032,6 @@ export default function App() {
                     )
                   ) : lbTab === 'overall' ? (
                     <div className="flex flex-col">
-                      {/* Player 5-Pillar Breakdown & Weakest Link Callout */}
-                      {(() => {
-                        const pillarList = [
-                          { id: 'mobo', label: 'MOBO', val: myPillars.mobo ?? 0 },
-                          { id: 'ram', label: 'RAM', val: myPillars.ram ?? 0 },
-                          { id: 'ssd', label: 'SSD', val: myPillars.ssd ?? 0 },
-                          { id: 'gpu', label: 'GPU', val: myPillars.gpu ?? 0 },
-                          { id: 'cpu', label: 'CPU', val: myPillars.cpu ?? 0 },
-                        ];
-                        const total = pillarList.reduce((acc, p) => acc + p.val, 0);
-                        const weakest = [...pillarList].sort((a, b) => a.val - b.val)[0];
-                        return (
-                          <div className="px-3 py-2 bg-[#0D1320] border-b border-slate-800/80 flex flex-col gap-1.5 font-mono text-[10px]">
-                            <div className="flex items-center justify-between">
-                              <span className="text-slate-400">5-PILLAR ARCHITECT SCORE</span>
-                              <span className="text-[#00FF88] font-bold">{total} PTS</span>
-                            </div>
-                            <div className="grid grid-cols-5 gap-1 text-center">
-                              {pillarList.map((p) => (
-                                <div
-                                  key={p.id}
-                                  className={`rounded px-1 py-0.5 border ${
-                                    p.val > 0
-                                      ? 'bg-[#08241C]/70 border-[#00FF88]/35 text-[#00FF88]'
-                                      : 'bg-[#121826] border-slate-800 text-slate-500'
-                                  }`}
-                                >
-                                  <div className="text-[9px] opacity-80">{p.label}</div>
-                                  <div className="font-bold tabular-nums">{p.val}</div>
-                                </div>
-                              ))}
-                            </div>
-                            <div className="text-[10px] text-[#FFB800]">
-                              Weakest link: <strong>{weakest.label}</strong> ({weakest.val} pts) — beat your record to climb!
-                            </div>
-                          </div>
-                        );
-                      })()}
-
-                      {bossStatus && (
-                        <div className="px-3 py-2.5 bg-gradient-to-r from-[#1F0D15] to-[#140B18] border-b border-[#FF3B5C]/35 flex flex-col gap-1.5 font-mono">
-                          <div className="flex items-center justify-between text-[11px]">
-                            <span className="text-[#FF5C77] font-bold tracking-wider">
-                              ☠️ DAILY RAID BOSS: {bossStatus.name}
-                            </span>
-                            <span className={bossStatus.defeated ? 'text-[#00FF88] font-bold' : 'text-slate-200 tabular-nums'}>
-                              {bossStatus.defeated ? 'DEFEATED!' : `${bossStatus.currentHp} / ${bossStatus.maxHp} HP`}
-                            </span>
-                          </div>
-                          <div className="w-full h-2 rounded-full bg-slate-900/90 overflow-hidden border border-[#FF3B5C]/25">
-                            <div
-                              className={`h-full rounded-full transition-all duration-500 ${
-                                bossStatus.defeated
-                                  ? 'bg-[#00FF88]'
-                                  : 'bg-gradient-to-r from-[#FF3B5C] via-[#FF7A00] to-[#FFB800]'
-                              }`}
-                              style={{
-                                width: `${Math.max(
-                                  0,
-                                  Math.min(100, Math.round((bossStatus.currentHp / bossStatus.maxHp) * 100))
-                                )}%`,
-                              }}
-                            />
-                          </div>
-                          <div className="text-[10px] text-slate-400">
-                            {bossStatus.defeated
-                              ? 'Community stabilized the mainframe today!'
-                              : 'Every Daily, Challenge, Overclock & Blitz clear deals damage together.'}
-                          </div>
-                        </div>
-                      )}
-
-                      {(() => {
-                        const lvl = getPlayerLevelInfo(economy.powerScore);
-                        return (
-                          <div className="px-3 py-2.5 bg-gradient-to-r from-[#0D1526] to-[#111C33] border-b border-slate-800/80 flex flex-col gap-1.5 font-mono">
-                            <div className="flex items-center justify-between text-[10px]">
-                              <span className="text-slate-400">SYSTEM RIG:</span>
-                              {editingRigName ? (
-                                <form
-                                  onSubmit={(e) => {
-                                    e.preventDefault();
-                                    const trimmed = rigName.trim().slice(0, 18) || 'RIG-01';
-                                    setRigName(trimmed);
-                                    try {
-                                      localStorage.setItem('overclock_rig_name', trimmed);
-                                    } catch {}
-                                    setEditingRigName(false);
-                                  }}
-                                  className="flex items-center gap-1"
-                                >
-                                  <input
-                                    type="text"
-                                    value={rigName}
-                                    maxLength={18}
-                                    onChange={(e) => setRigName(e.target.value)}
-                                    className="w-28 px-1.5 py-0.5 rounded bg-slate-900 border border-[#00F0FF]/50 text-[#00F0FF] text-[10px] outline-none"
-                                    autoFocus
-                                  />
-                                  <button
-                                    type="submit"
-                                    className="px-1.5 py-0.5 rounded bg-[#00F0FF]/20 text-[#00F0FF] hover:bg-[#00F0FF]/30 cursor-pointer"
-                                  >
-                                    Save
-                                  </button>
-                                </form>
-                              ) : (
-                                <button
-                                  type="button"
-                                  onClick={() => setEditingRigName(true)}
-                                  className="text-[#00F0FF] hover:underline cursor-pointer font-semibold"
-                                  title="Rename your PC / Grid"
-                                >
-                                  {rigName} ✎
-                                </button>
-                              )}
-                            </div>
-                            <div className="flex items-center justify-between text-xs">
-                              <span className="flex items-center gap-2">
-                                <span className="px-1.5 py-0.5 rounded bg-[#00F0FF]/15 border border-[#00F0FF]/40 text-[#00F0FF] font-bold text-[10px]">
-                                  LVL {lvl.level}
-                                </span>
-                                <span className="text-slate-100 font-semibold">{lvl.title}</span>
-                              </span>
-                              <span className="text-[10px] text-slate-400 tabular-nums">
-                                {lvl.currentXp} / {lvl.nextLevelXp} XP
-                              </span>
-                            </div>
-                            <div className="w-full h-1.5 rounded-full bg-slate-800/90 overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-gradient-to-r from-[#00F0FF] to-[#00FF88] transition-all duration-300"
-                                style={{ width: `${lvl.progressPct}%` }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })()}
-
                       {overallLeaderboard.length === 0 ? (
                         <p className="px-3 py-4 text-center text-[11px] text-slate-500">
                           Play MOBO, RAM, SSD, GPU &amp; CPU to build your 5-Pillar Architect Score!
@@ -5131,8 +5128,8 @@ export default function App() {
                         No Challenge clears recorded yet today.
                       </p>
                     ) : (
-                      <ul className="divide-y divide-slate-800/60 max-h-36 overflow-y-auto">
-                        {challengeLeaderboard.slice(0, 5).map((entry) => (
+                      <ul className="divide-y divide-slate-800/60">
+                        {challengeLeaderboard.slice(0, 10).map((entry) => (
                           <li
                             key={`${entry.rank}-${entry.username}`}
                             className="flex items-center justify-between px-3 py-1.5 font-mono text-xs tabular-nums"
@@ -5154,8 +5151,8 @@ export default function App() {
                         No Blitz Sprint times recorded yet today.
                       </p>
                     ) : (
-                      <ul className="divide-y divide-slate-800/60 max-h-36 overflow-y-auto">
-                        {blitzLeaderboard.slice(0, 5).map((entry) => (
+                      <ul className="divide-y divide-slate-800/60">
+                        {blitzLeaderboard.slice(0, 10).map((entry) => (
                           <li
                             key={`${entry.rank}-${entry.username}`}
                             className="flex items-center justify-between px-3 py-1.5 font-mono text-xs tabular-nums"
@@ -5177,8 +5174,8 @@ export default function App() {
                         No Overclock scores recorded yet today.
                       </p>
                     ) : (
-                      <ul className="divide-y divide-slate-800/60 max-h-36 overflow-y-auto">
-                        {overclockLeaderboard.slice(0, 5).map((entry) => (
+                      <ul className="divide-y divide-slate-800/60">
+                        {overclockLeaderboard.slice(0, 10).map((entry) => (
                           <li
                             key={`${entry.rank}-${entry.username}`}
                             className="flex items-center justify-between px-3 py-1.5 font-mono text-xs tabular-nums"
@@ -5199,8 +5196,8 @@ export default function App() {
                       Be the first on the leaderboard today!
                     </p>
                   ) : (
-                    <ul className="divide-y divide-slate-800/60 max-h-36 overflow-y-auto">
-                      {leaderboard.slice(0, 5).map((entry) => (
+                    <ul className="divide-y divide-slate-800/60">
+                      {leaderboard.slice(0, 10).map((entry) => (
                         <li
                           key={`${entry.rank}-${entry.username}`}
                           className="flex items-center justify-between px-3 py-1.5 font-mono text-xs tabular-nums"
