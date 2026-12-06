@@ -1039,11 +1039,10 @@ function buildGuaranteedFallback(rng: () => number): {
 } {
   const tiles = createEmptyGrid();
   // Clean symmetrical 2-bridge overpass + underpass circuit
-  // Void cutouts
+  // Void cutouts (keep all ramp entry tiles (0,3), (6,3), (2,0) open floor!)
   const voids = [
     [0, 0], [6, 0], [0, 6], [6, 6],
     [1, 1], [5, 1], [1, 5], [5, 5],
-    [0, 3], [6, 3],
   ];
   for (const [vx, vy] of voids) {
     tiles[vy][vx].type = 'void';
@@ -1116,9 +1115,10 @@ function buildGuaranteedChallengeFallback(rng: () => number): {
   nodes: Array<GridCoord & { index: number }>;
 } {
   const tiles = createEmptyGrid();
+  // Void cutouts (keep all ramp entry tiles (1,0), (5,2), (2,3), (6,5) open floor!)
   const voids = [
     [0, 0], [6, 0], [0, 6], [6, 6],
-    [1, 0], [5, 0], [0, 3], [6, 3],
+    [5, 0], [0, 3], [6, 3],
     [3, 0], [3, 6], [1, 5], [5, 1],
   ];
   for (const [vx, vy] of voids) {
@@ -1136,7 +1136,7 @@ function buildGuaranteedChallengeFallback(rng: () => number): {
   tiles[3][4] = { x: 4, y: 3, type: 'platform', feature: null };
   tiles[5][4] = { x: 4, y: 5, type: 'platform', feature: null };
   tiles[3][3] = { x: 3, y: 3, type: 'ramp', rampDir: 'E', feature: null };
-  tiles[6][4] = { x: 4, y: 6, type: 'ramp', rampDir: 'N', feature: null };
+  tiles[5][5] = { x: 5, y: 5, type: 'ramp', rampDir: 'W', feature: null };
 
   const flipX = rng() < 0.5;
   const flipY = rng() < 0.5;
