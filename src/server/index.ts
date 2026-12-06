@@ -604,6 +604,9 @@ app.get('/api/init', async (_req, res) => {
     };
 
     const myPillars = await loadUserPillars(userId);
+    const savedRigName = userId
+      ? (await redis.get(`gridlock:rigname:${userId}`).catch(() => null)) ?? undefined
+      : undefined;
     const payload: InitResponse = {
       postId: context.postId ?? '',
       subredditName: context.subredditName ?? 'gridlock',
@@ -621,6 +624,7 @@ app.get('/api/init', async (_req, res) => {
       storyLeaderboard,
       myPillars,
       bossStatus,
+      ...(savedRigName ? { rigName: savedRigName } : {}),
       ...(customPuzzle ? { customPuzzle } : {}),
     };
     res.json(payload);
@@ -688,6 +692,26 @@ app.post('/api/custom-post', async (req, res) => {
   } catch (err) {
     console.error('POST /api/custom-post failed:', err);
     res.status(500).json({ ok: false, error: 'Failed to publish custom level' } satisfies CustomPostResponse);
+  }
+});
+
+app.post('/api/rig-name', async (req, res) => {
+  try {
+    const userId = context.userId;
+    if (!userId) {
+      res.status(401).json({ ok: false, error: 'Unauthorized' });
+      return;
+    }
+    const { rigName } = req.body as { rigName?: string };
+    const clean =
+      typeof rigName === 'string'
+        ? rigName.trim().replace(/[^\w\s\-_.]/g, '').slice(0, 18) || 'RIG-01'
+        : 'RIG-01';
+    await redis.set(`gridlock:rigname:${userId}`, clean);
+    res.json({ ok: true, rigName: clean });
+  } catch (err) {
+    console.error('POST /api/rig-name failed:', err);
+    res.status(500).json({ ok: false, error: 'Failed to save rig name' });
   }
 });
 

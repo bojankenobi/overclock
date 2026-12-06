@@ -952,6 +952,12 @@ export default function App() {
         setOverallLeaderboard(data.overallLeaderboard ?? []);
         setStoryLeaderboard(data.storyLeaderboard ?? []);
         if (data.bossStatus) setBossStatus(data.bossStatus);
+        if (data.rigName) {
+          setRigName(data.rigName);
+          try {
+            localStorage.setItem('overclock_rig_name', data.rigName);
+          } catch {}
+        }
         if (data.myPillars) {
           setMyPillars(data.myPillars);
         }
@@ -1400,6 +1406,12 @@ export default function App() {
             setOverallLeaderboard(data.overallLeaderboard ?? []);
         setStoryLeaderboard(data.storyLeaderboard ?? []);
         if (data.bossStatus) setBossStatus(data.bossStatus);
+        if (data.rigName) {
+          setRigName(data.rigName);
+          try {
+            localStorage.setItem('overclock_rig_name', data.rigName);
+          } catch {}
+        }
         if (data.myPillars) {
           setMyPillars(data.myPillars);
         }
@@ -1638,6 +1650,12 @@ export default function App() {
           setOverallLeaderboard(data.overallLeaderboard ?? []);
         setStoryLeaderboard(data.storyLeaderboard ?? []);
         if (data.bossStatus) setBossStatus(data.bossStatus);
+        if (data.rigName) {
+          setRigName(data.rigName);
+          try {
+            localStorage.setItem('overclock_rig_name', data.rigName);
+          } catch {}
+        }
         if (data.myPillars) {
           setMyPillars(data.myPillars);
         }
@@ -1829,6 +1847,12 @@ export default function App() {
         setOverallLeaderboard(data.overallLeaderboard ?? []);
         setStoryLeaderboard(data.storyLeaderboard ?? []);
         if (data.bossStatus) setBossStatus(data.bossStatus);
+        if (data.rigName) {
+          setRigName(data.rigName);
+          try {
+            localStorage.setItem('overclock_rig_name', data.rigName);
+          } catch {}
+        }
         if (data.myPillars) {
           setMyPillars(data.myPillars);
         }
@@ -4547,6 +4571,11 @@ export default function App() {
                               try {
                                 localStorage.setItem('overclock_rig_name', trimmed);
                               } catch {}
+                              void fetch('/api/rig-name', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ rigName: trimmed }),
+                              }).catch(() => {});
                               setEditingRigName(false);
                             }}
                             className="flex items-center gap-1"

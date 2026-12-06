@@ -332,6 +332,7 @@ export interface InitResponse {
   storyLeaderboard?: StoryLeaderboardEntry[];
   myPillars?: ComponentPillarScores;
   bossStatus?: CommunityBossStatus;
+  rigName?: string;
   customPuzzle?: CustomPuzzlePayload;
 }
 
@@ -369,6 +370,7 @@ export interface CompleteRunRequest {
 export interface CompleteRunResponse {
   streakData: StreakData;
   bossStatus?: CommunityBossStatus;
+  rigName?: string;
   hints: number;
   earnedHints: number;
   earnedCycles: number;
