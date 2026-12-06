@@ -32,6 +32,7 @@ import { showToast } from '@devvit/web/client';
 import type { PendingDuelDraft } from './ArenaModal';
 import type { ComponentResult } from './ComponentGames';
 import { GridlockLogo } from './GridlockLogo';
+import { LobbyWorldCanvas } from './LobbyWorldCanvas';
 
 const ArenaModal = lazy(() =>
   import('./ArenaModal').then((m) => ({ default: m.ArenaModal }))
@@ -5950,14 +5951,15 @@ export default function App() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.18 }}
-              className="fixed inset-0 z-40 bg-[#060911]/95 backdrop-blur-md grid-horizon-bg flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
+              className="fixed inset-0 z-40 bg-[#040710] flex items-center justify-center p-3 sm:p-5 overflow-y-auto"
             >
+              <LobbyWorldCanvas />
               <motion.div
                 initial={{ opacity: 0, scale: 0.97, y: 10 }}
                 animate={{ opacity: 1, scale: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.97, y: 10 }}
                 transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-                className="w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl cyber-panel p-4 sm:p-6 flex flex-col gap-4"
+                className="relative z-10 w-full max-w-2xl max-h-[92vh] overflow-y-auto rounded-2xl border border-[#00F0FF]/35 bg-[#070C17]/78 backdrop-blur-md shadow-[0_0_50px_rgba(0,240,255,0.16)] p-4 sm:p-6 flex flex-col gap-4"
               >
                 {/* Top Rig Identity Bar */}
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-3.5">
