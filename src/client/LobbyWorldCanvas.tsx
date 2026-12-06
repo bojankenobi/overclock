@@ -1,9 +1,10 @@
 import React, { useEffect, useRef } from 'react';
 
 /**
- * Living 3D perspective cyber-mainframe backdrop for the OVERCLOCK Command Lobby.
- * Renders a scrolling Tron horizon grid, floating 3D isometric hardware pillars,
- * traveling light-cycle data streams, and rising ambient energy particles with subtle parallax.
+ * Serious high-tech Motherboard PCB & Silicon Mainframe backdrop for the OVERCLOCK Command Lobby.
+ * Matches the authentic hardware aesthetic of the CPU, MOBO, and SSD games:
+ * obsidian silicon substrate, 45° PCB bus traces, gold solder vias, SMD pin arrays,
+ * gliding data pulses, and a subtle diagnostic scanline—no bouncing/cartoony shapes.
  */
 export function LobbyWorldCanvas() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -12,34 +13,42 @@ export function LobbyWorldCanvas() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let rafId = 0;
-    let mouseX = 0;
-    let mouseY = 0;
-    let targetMouseX = 0;
-    let targetMouseY = 0;
 
-    const onPointerMove = (e: PointerEvent) => {
-      targetMouseX = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 2;
-      targetMouseY = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 2;
-    };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    // Deterministic multi-segment 45-degree PCB bus routes radiating from center mainframe
+    interface PcbRoute {
+      points: Array<[number, number]>; // normalized 0..1 coordinates
+      color: string;
+      speed: number;
+      phase: number;
+      width: number;
+    }
 
-    // Pre-seed ambient rising particles
-    const particles = Array.from({ length: 42 }, (_, i) => ({
-      x: ((i * 73) % 100) / 100,
-      y: ((i * 41) % 100) / 100,
-      speed: 0.025 + ((i * 17) % 10) * 0.005,
-      size: 1.2 + (i % 3) * 0.85,
-      color: i % 4 === 0 ? '#FFB800' : i % 3 === 0 ? '#00FF88' : i % 5 === 0 ? '#FF3B5C' : '#00F0FF',
-    }));
+    const routes: PcbRoute[] = [
+      // Left bus highways
+      { points: [[0.5, 0.42], [0.36, 0.42], [0.28, 0.30], [0.10, 0.30], [0.02, 0.22]], color: '#00F0FF', speed: 0.22, phase: 0.0, width: 1.4 },
+      { points: [[0.5, 0.46], [0.34, 0.46], [0.25, 0.34], [0.08, 0.34], [0.0, 0.34]], color: '#00F0FF', speed: 0.18, phase: 0.35, width: 1.1 },
+      { points: [[0.5, 0.50], [0.26, 0.50], [0.18, 0.58], [0.04, 0.58]], color: '#FFB800', speed: 0.15, phase: 0.62, width: 1.2 },
+      { points: [[0.5, 0.56], [0.35, 0.56], [0.26, 0.68], [0.12, 0.68], [0.03, 0.78]], color: '#00FF88', speed: 0.20, phase: 0.18, width: 1.3 },
+      { points: [[0.5, 0.60], [0.38, 0.60], [0.30, 0.76], [0.16, 0.76], [0.08, 0.88]], color: '#00F0FF', speed: 0.17, phase: 0.78, width: 1.0 },
+      // Right bus highways
+      { points: [[0.5, 0.42], [0.64, 0.42], [0.72, 0.30], [0.90, 0.30], [0.98, 0.22]], color: '#00F0FF', speed: 0.21, phase: 0.12, width: 1.4 },
+      { points: [[0.5, 0.46], [0.66, 0.46], [0.75, 0.34], [0.92, 0.34], [1.0, 0.34]], color: '#00F0FF', speed: 0.16, phase: 0.48, width: 1.1 },
+      { points: [[0.5, 0.50], [0.74, 0.50], [0.82, 0.58], [0.96, 0.58]], color: '#FFB800', speed: 0.19, phase: 0.85, width: 1.2 },
+      { points: [[0.5, 0.56], [0.65, 0.56], [0.74, 0.68], [0.88, 0.68], [0.97, 0.78]], color: '#00FF88', speed: 0.23, phase: 0.29, width: 1.3 },
+      { points: [[0.5, 0.60], [0.62, 0.60], [0.70, 0.76], [0.84, 0.76], [0.92, 0.88]], color: '#FF3B5C', speed: 0.14, phase: 0.55, width: 1.1 },
+      // Top & bottom vertical bus channels
+      { points: [[0.44, 0.5], [0.44, 0.20], [0.38, 0.12], [0.38, 0.0]], color: '#00F0FF', speed: 0.19, phase: 0.22, width: 1.1 },
+      { points: [[0.56, 0.5], [0.56, 0.20], [0.62, 0.12], [0.62, 0.0]], color: '#FFB800', speed: 0.17, phase: 0.67, width: 1.1 },
+      { points: [[0.44, 0.5], [0.44, 0.82], [0.38, 0.90], [0.38, 1.0]], color: '#00FF88', speed: 0.20, phase: 0.41, width: 1.1 },
+      { points: [[0.56, 0.5], [0.56, 0.82], [0.62, 0.90], [0.62, 1.0]], color: '#00F0FF', speed: 0.16, phase: 0.91, width: 1.1 },
+    ];
 
-    // Floating 3D isometric hardware towers flanking the center
-    const pillars = [
-      { rx: 0.11, ry: 0.34, scale: 1.05, phase: 0.2, color: '#00F0FF', accent: '#083344' },
-      { rx: 0.18, ry: 0.66, scale: 0.85, phase: 1.6, color: '#00FF88', accent: '#062C1E' },
-      { rx: 0.89, ry: 0.32, scale: 1.05, phase: 2.8, color: '#C084FC', accent: '#241136' },
-      { rx: 0.83, ry: 0.68, scale: 0.88, phase: 4.1, color: '#FFB800', accent: '#312107' },
-      { rx: 0.06, ry: 0.54, scale: 0.65, phase: 5.0, color: '#FF3B5C', accent: '#330B14' },
-      { rx: 0.94, ry: 0.52, scale: 0.68, phase: 0.9, color: '#00F0FF', accent: '#082F49' },
+    // Peripheral PCB IC chip footprints & gold pin headers (strictly geometric hardware layout)
+    const chips = [
+      { rx: 0.09, ry: 0.20, rw: 44, rh: 28, pins: 6 },
+      { rx: 0.91, ry: 0.20, rw: 44, rh: 28, pins: 6 },
+      { rx: 0.08, ry: 0.76, rw: 52, rh: 32, pins: 7 },
+      { rx: 0.92, ry: 0.76, rw: 52, rh: 32, pins: 7 },
     ];
 
     const render = (now: number) => {
@@ -61,195 +70,163 @@ export function LobbyWorldCanvas() {
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      mouseX += (targetMouseX - mouseX) * 0.06;
-      mouseY += (targetMouseY - mouseY) * 0.06;
-
       const t = now * 0.001;
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // Deep cyber sky gradient
-      const bg = ctx.createLinearGradient(0, 0, 0, h);
-      bg.addColorStop(0, '#040710');
-      bg.addColorStop(0.45, '#070E1E');
-      bg.addColorStop(0.55, '#0A1328');
-      bg.addColorStop(1, '#04060C');
-      ctx.fillStyle = bg;
+      // 1. Deep Obsidian Silicon Substrate (matches isoRenderer.ts CPU/MOBO/SSD backdrop)
+      ctx.fillStyle = '#07090F';
       ctx.fillRect(0, 0, w, h);
 
-      const horizonY = h * 0.46 - mouseY * 14;
-      const vanishX = w * 0.5 - mouseX * 26;
-
-      // Pulsing Mainframe Horizon Core Glow
-      const coreRadius = Math.min(w, h) * (0.34 + Math.sin(t * 1.4) * 0.02);
-      const coreGlow = ctx.createRadialGradient(vanishX, horizonY, 8, vanishX, horizonY, coreRadius);
-      coreGlow.addColorStop(0, 'rgba(0, 240, 255, 0.34)');
-      coreGlow.addColorStop(0.35, 'rgba(168, 85, 247, 0.14)');
-      coreGlow.addColorStop(0.7, 'rgba(255, 59, 92, 0.06)');
-      coreGlow.addColorStop(1, 'rgba(4, 7, 16, 0)');
-      ctx.fillStyle = coreGlow;
+      const bgGrad = ctx.createRadialGradient(
+        w * 0.5,
+        h * 0.48,
+        0,
+        w * 0.5,
+        h * 0.5,
+        Math.max(w, h) * 0.68
+      );
+      bgGrad.addColorStop(0, '#101B2E');
+      bgGrad.addColorStop(0.55, '#090D16');
+      bgGrad.addColorStop(1, '#05070C');
+      ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
-      // Horizon energy line
-      const hLineGrad = ctx.createLinearGradient(0, horizonY, w, horizonY);
-      hLineGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
-      hLineGrad.addColorStop(0.25, 'rgba(0, 240, 255, 0.35)');
-      hLineGrad.addColorStop(0.5, 'rgba(0, 255, 136, 0.75)');
-      hLineGrad.addColorStop(0.75, 'rgba(192, 132, 252, 0.35)');
-      hLineGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
-      ctx.strokeStyle = hLineGrad;
-      ctx.lineWidth = 1.5;
+      // 2. Subtle Isometric / Architectural PCB Engineering Grid
+      const gridStep = 40;
+      ctx.strokeStyle = 'rgba(0, 240, 255, 0.045)';
+      ctx.lineWidth = 1;
       ctx.beginPath();
-      ctx.moveTo(0, horizonY);
-      ctx.lineTo(w, horizonY);
-      ctx.stroke();
-
-      // 3D Perspective Floor Grid (scrolling smoothly toward camera)
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, horizonY, w, h - horizonY);
-      ctx.clip();
-
-      const gridFloorH = h - horizonY;
-      const numVLines = 22;
-      for (let i = -numVLines; i <= numVLines; i++) {
-        const spread = i / 8;
-        const bottomX = vanishX + spread * w * 0.62;
-        const alpha = Math.max(0.05, 0.28 - Math.abs(i) * 0.011);
-        ctx.strokeStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = i === 0 ? 1.5 : 1;
-        ctx.beginPath();
-        ctx.moveTo(vanishX, horizonY);
-        ctx.lineTo(bottomX, h + 10);
-        ctx.stroke();
-
-        // Traveling neon data pulses shooting along grid rails
-        if (i % 3 === 0) {
-          const p = (t * (0.42 + (Math.abs(i) % 4) * 0.09) + (i + 12) * 0.17) % 1;
-          const depthP = p * p; // perspective acceleration
-          const px = vanishX + (bottomX - vanishX) * depthP;
-          const py = horizonY + gridFloorH * depthP;
-          const pr = 1.5 + depthP * 3.2;
-          ctx.fillStyle = i % 6 === 0 ? '#00FF88' : i % 9 === 0 ? '#FFB800' : '#00F0FF';
-          ctx.beginPath();
-          ctx.arc(px, py, pr, 0, Math.PI * 2);
-          ctx.fill();
-        }
+      for (let x = 0; x < w; x += gridStep) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
       }
-
-      // Horizontal perspective depth rings scrolling toward viewer
-      const numHLines = 14;
-      const scrollOffset = (t * 0.65) % 1;
-      for (let j = 0; j < numHLines; j++) {
-        const raw = (j + scrollOffset) / numHLines;
-        const depth = raw * raw * raw;
-        const y = horizonY + depth * gridFloorH;
-        const alpha = 0.06 + depth * 0.32;
-        ctx.strokeStyle = `rgba(0, 240, 255, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = 0.8 + depth * 1.1;
-        ctx.beginPath();
+      for (let y = 0; y < h; y += gridStep) {
         ctx.moveTo(0, y);
         ctx.lineTo(w, y);
-        ctx.stroke();
       }
-      ctx.restore();
+      ctx.stroke();
 
-      // Upper Cyber Ceiling Reflection Grid (subtle inverted depth)
-      ctx.save();
+      // Subtle diagonal 2.5D isometric substrate etching
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.03)';
       ctx.beginPath();
-      ctx.rect(0, 0, w, horizonY);
-      ctx.clip();
-      for (let i = -12; i <= 12; i += 2) {
-        const topX = vanishX + (i / 6) * w * 0.55;
-        ctx.strokeStyle = 'rgba(168, 85, 247, 0.08)';
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        ctx.moveTo(vanishX, horizonY);
-        ctx.lineTo(topX, -10);
-        ctx.stroke();
+      const isoStep = 96;
+      for (let x = -h; x < w + h; x += isoStep) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x + h * 1.15, h);
+        ctx.moveTo(x + h * 1.15, 0);
+        ctx.lineTo(x, h);
       }
-      ctx.restore();
+      ctx.stroke();
 
-      // Floating 3D Isometric Hardware Pillars flanking the lobby
-      if (w >= 640) {
-        for (const p of pillars) {
-          const px = w * p.rx - mouseX * (18 * p.scale);
-          const py = h * p.ry + Math.sin(t * 1.6 + p.phase) * 10 - mouseY * (12 * p.scale);
-          const tw = 26 * p.scale;
-          const th = tw * 0.54;
-          const extrude = 34 * p.scale + Math.sin(t * 2.2 + p.phase) * 6;
+      // 3. Peripheral Surface-Mount IC Footprints & Gold Contact Pins
+      if (w >= 720) {
+        for (const chip of chips) {
+          const cx = w * chip.rx;
+          const cy = h * chip.ry;
+          const x0 = cx - chip.rw / 2;
+          const y0 = cy - chip.rh / 2;
 
-          // Glow aura
-          const g = ctx.createRadialGradient(px, py, 2, px, py, tw * 2.4);
-          g.addColorStop(0, `${p.color}33`);
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = g;
-          ctx.beginPath();
-          ctx.arc(px, py, tw * 2.4, 0, Math.PI * 2);
-          ctx.fill();
-
-          // Top diamond face
-          ctx.beginPath();
-          ctx.moveTo(px, py - th);
-          ctx.lineTo(px + tw, py);
-          ctx.lineTo(px, py + th);
-          ctx.lineTo(px - tw, py);
-          ctx.closePath();
-          ctx.fillStyle = p.accent;
-          ctx.fill();
-          ctx.strokeStyle = p.color;
-          ctx.lineWidth = 1.4;
-          ctx.stroke();
-
-          // Left face
-          ctx.beginPath();
-          ctx.moveTo(px - tw, py);
-          ctx.lineTo(px, py + th);
-          ctx.lineTo(px, py + th + extrude);
-          ctx.lineTo(px - tw, py + extrude);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(8, 14, 26, 0.88)';
-          ctx.fill();
-          ctx.strokeStyle = `${p.color}88`;
+          ctx.fillStyle = 'rgba(10, 16, 28, 0.85)';
+          ctx.strokeStyle = 'rgba(0, 240, 255, 0.22)';
           ctx.lineWidth = 1;
-          ctx.stroke();
+          ctx.fillRect(x0, y0, chip.rw, chip.rh);
+          ctx.strokeRect(x0, y0, chip.rw, chip.rh);
 
-          // Right face
-          ctx.beginPath();
-          ctx.moveTo(px, py + th);
-          ctx.lineTo(px + tw, py);
-          ctx.lineTo(px + tw, py + extrude);
-          ctx.lineTo(px, py + th + extrude);
-          ctx.closePath();
-          ctx.fillStyle = 'rgba(4, 8, 16, 0.92)';
-          ctx.fill();
-          ctx.strokeStyle = `${p.color}66`;
-          ctx.stroke();
+          // Inner silicon die mark
+          ctx.strokeStyle = 'rgba(255, 184, 0, 0.22)';
+          ctx.strokeRect(x0 + 6, y0 + 5, chip.rw - 12, chip.rh - 10);
+
+          // Gold pins top & bottom
+          ctx.fillStyle = 'rgba(255, 184, 0, 0.45)';
+          for (let p = 0; p < chip.pins; p++) {
+            const px = x0 + 5 + (p * (chip.rw - 10)) / Math.max(1, chip.pins - 1);
+            ctx.fillRect(px - 1, y0 - 4, 2, 4);
+            ctx.fillRect(px - 1, y0 + chip.rh, 2, 4);
+          }
         }
       }
 
-      // Rising ambient overclock energy sparks
-      for (const pt of particles) {
-        const yFrac = (pt.y - t * pt.speed) % 1;
-        const py = (yFrac < 0 ? yFrac + 1 : yFrac) * h;
-        const px = pt.x * w + Math.sin(t * 1.3 + pt.x * 12) * 14;
-        ctx.globalAlpha = 0.25 + 0.45 * Math.sin(t * 3 + pt.x * 20);
-        ctx.fillStyle = pt.color;
+      // 4. Motherboard 45° Copper/Cyan PCB Bus Traces, Gold Solder Vias & Gliding Data Pulses
+      for (const route of routes) {
+        const pts = route.points.map(([nx, ny]) => [nx * w, ny * h] as [number, number]);
+
+        // Trace line
+        ctx.strokeStyle = 'rgba(0, 240, 255, 0.14)';
+        ctx.lineWidth = route.width;
         ctx.beginPath();
-        ctx.arc(px, py, pt.size, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (let i = 1; i < pts.length; i++) {
+          ctx.lineTo(pts[i][0], pts[i][1]);
+        }
+        ctx.stroke();
+
+        // Gold solder vias at intermediate corners & terminal pad
+        for (let i = 1; i < pts.length; i++) {
+          const [vx, vy] = pts[i];
+          ctx.beginPath();
+          ctx.arc(vx, vy, 2.6, 0, Math.PI * 2);
+          ctx.fillStyle = '#070B14';
+          ctx.fill();
+          ctx.strokeStyle = i === pts.length - 1 ? 'rgba(255, 184, 0, 0.65)' : 'rgba(0, 240, 255, 0.38)';
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
+
+        // Compute total path length to glide a crisp signal packet along the trace
+        let totalLen = 0;
+        const segLens: number[] = [];
+        for (let i = 1; i < pts.length; i++) {
+          const len = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+          segLens.push(len);
+          totalLen += len;
+        }
+        if (totalLen > 1) {
+          const progress = (t * route.speed + route.phase) % 1;
+          let targetDist = progress * totalLen;
+          let px = pts[0][0];
+          let py = pts[0][1];
+          for (let i = 0; i < segLens.length; i++) {
+            if (targetDist <= segLens[i]) {
+              const frac = segLens[i] > 0 ? targetDist / segLens[i] : 0;
+              px = pts[i][0] + (pts[i + 1][0] - pts[i][0]) * frac;
+              py = pts[i][1] + (pts[i + 1][1] - pts[i][1]) * frac;
+              break;
+            }
+            targetDist -= segLens[i];
+          }
+
+          // Crisp glowing signal packet
+          const glow = ctx.createRadialGradient(px, py, 0, px, py, 9);
+          glow.addColorStop(0, route.color);
+          glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = glow;
+          ctx.beginPath();
+          ctx.arc(px, py, 9, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
-      ctx.globalAlpha = 1;
+
+      // 5. Subtle Diagnostic Scanline Sweep (matches CPU board HUD polish)
+      const scanY = ((t * 48) % (h + 120)) - 60;
+      const scanGrad = ctx.createLinearGradient(0, scanY - 30, 0, scanY + 30);
+      scanGrad.addColorStop(0, 'rgba(0, 240, 255, 0)');
+      scanGrad.addColorStop(0.5, 'rgba(0, 240, 255, 0.055)');
+      scanGrad.addColorStop(1, 'rgba(0, 240, 255, 0)');
+      ctx.fillStyle = scanGrad;
+      ctx.fillRect(0, scanY - 30, w, 60);
 
       ctx.restore();
       rafId = requestAnimationFrame(render);
     };
 
     rafId = requestAnimationFrame(render);
-    return () => {
-      cancelAnimationFrame(rafId);
-      window.removeEventListener('pointermove', onPointerMove);
-    };
+    return () => cancelAnimationFrame(rafId);
   }, []);
 
   return (
