@@ -473,6 +473,7 @@ export default function App() {
   const [editingRigName, setEditingRigName] = useState<boolean>(false);
   const [statsPanelTab, setStatsPanelTab] = useState<'leaderboard' | 'stats'>('leaderboard');
   const [showLobby, setShowLobby] = useState<boolean>(true);
+  const [showNeuralGrid, setShowNeuralGrid] = useState<boolean>(false);
   const [showArmory, setShowArmory] = useState<boolean>(false);
   const [showArena, setShowArena] = useState<boolean>(false);
   const [arenaTargetUser, setArenaTargetUser] = useState<string | null>(null);
@@ -5075,15 +5076,6 @@ export default function App() {
                         </p>
                       ) : (
                         <>
-                        <QuantumNeuralMap
-                          entries={overallLeaderboard}
-                          currentUsername={username}
-                          onChallengePlayer={(target) => {
-                            setShowStats(false);
-                            setArenaTargetUser(target);
-                            setShowArena(true);
-                          }}
-                        />
                         <ul className="divide-y divide-slate-800/60">
                           {overallLeaderboard.slice(0, 10).map((entry) => {
                             const entryLvl = getPlayerLevelInfo(entry.powerScore);
@@ -6171,7 +6163,15 @@ export default function App() {
                 </div>
 
                 {/* Community & Upgrades Dock */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1 border-t border-slate-800/80">
+                <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1 border-t border-slate-800/80">
+                  <button
+                    type="button"
+                    onClick={() => setShowNeuralGrid(true)}
+                    className="col-span-2 sm:col-span-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-[#081F2D] border border-[#00F0FF]/55 hover:border-[#00F0FF] text-xs font-semibold text-[#00F0FF] cursor-pointer shadow-[0_0_16px_rgba(0,240,255,0.16)]"
+                  >
+                    <Zap className="w-3.5 h-3.5" />
+                    <span>Neural Grid</span>
+                  </button>
                   <button
                     type="button"
                     onClick={() => {
@@ -6216,6 +6216,22 @@ export default function App() {
                 </div>
               </motion.div>
             </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Dedicated 2.5D Interactive Quantum Neural Grid Space */}
+        <AnimatePresence>
+          {showNeuralGrid && (
+            <QuantumNeuralMap
+              entries={overallLeaderboard}
+              currentUsername={username}
+              rigName={rigName}
+              onChallengePlayer={(target) => {
+                setArenaTargetUser(target);
+                setShowArena(true);
+              }}
+              onClose={() => setShowNeuralGrid(false)}
+            />
           )}
         </AnimatePresence>
       </main>
