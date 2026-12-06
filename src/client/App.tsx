@@ -33,6 +33,7 @@ import type { PendingDuelDraft } from './ArenaModal';
 import type { ComponentResult } from './ComponentGames';
 import { GridlockLogo } from './GridlockLogo';
 import { LobbyWorldCanvas } from './LobbyWorldCanvas';
+import { QuantumNeuralMap } from './QuantumNeuralMap';
 
 const ArenaModal = lazy(() =>
   import('./ArenaModal').then((m) => ({ default: m.ArenaModal }))
@@ -5074,6 +5075,15 @@ export default function App() {
                         </p>
                       ) : (
                         <>
+                        <QuantumNeuralMap
+                          entries={overallLeaderboard}
+                          currentUsername={username}
+                          onChallengePlayer={(target) => {
+                            setShowStats(false);
+                            setArenaTargetUser(target);
+                            setShowArena(true);
+                          }}
+                        />
                         <ul className="divide-y divide-slate-800/60">
                           {overallLeaderboard.slice(0, 10).map((entry) => {
                             const entryLvl = getPlayerLevelInfo(entry.powerScore);
