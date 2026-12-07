@@ -1226,7 +1226,7 @@ export function SsdSequencerGame({
       if (cellIdx === targetCell) {
         const nextLinked = [...linkedCells, cellIdx];
         setLinkedCells(nextLinked);
-        sound.collectNode(nextLinked.length);
+        sound.playOrbMove(0.95 + nextLinked.length * 0.04);
 
         if (nextLinked.length === expectedOrder.length) {
           if (pass + 1 >= TOTAL_PASSES) {
@@ -1869,7 +1869,7 @@ export function GpuPhotonRaceGame({
     const next = Math.max(0, Math.min(s.laneCount - 1, s.lane + delta));
     if (next !== s.lane) {
       s.lane = next;
-      sound.step(true, 0);
+      sound.revTronEngine();
     }
   }, []);
 
@@ -2126,6 +2126,7 @@ export function GpuPhotonRaceGame({
                   break;
                 }
                 s.done = true;
+                sound.stopTronEngine();
                 sound.win();
                 onComplete({
                   attempts: s.attempts,
@@ -2163,7 +2164,11 @@ export function GpuPhotonRaceGame({
               setMissteps(s.missteps);
               setEnergy(s.energy);
               setHitFlash(true);
-              sound.outOfMoves();
+              if (s.energy <= 0) {
+                sound.playGpuExplosion();
+              } else {
+                sound.outOfMoves();
+              }
               window.setTimeout(() => setHitFlash(false), 300);
 
               // Spawn impact spark burst at bike position
@@ -2875,12 +2880,22 @@ export function GpuPhotonRaceGame({
         s.popups = alivePopups;
       }
 
+      if (!s.done && s.energy > 0) {
+        sound.updateTronEngine(
+          Math.max(0.2, Math.min(1.25, 0.25 + (s.flowMult - 1) * 0.22 + Math.min(0.45, s.collected * 0.03)))
+        );
+      } else {
+        sound.stopTronEngine();
+      }
       ctx.restore();
       rafId = requestAnimationFrame(loop);
     };
 
     rafId = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      cancelAnimationFrame(rafId);
+      sound.stopTronEngine();
+    };
   }, [onComplete, sunlightMode]);
 
   const modeLabel =
