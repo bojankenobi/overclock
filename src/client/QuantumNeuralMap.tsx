@@ -12,22 +12,24 @@ interface QuantumNeuralMapProps {
   onClose: () => void;
 }
 
-interface PlacedNeuron {
-  entry: OverallLeaderboardEntry;
-  nx: number; // normalized -1..1
-  ny: number; // normalized -1..1
-  radius: number;
-  height: number;
-  isMe: boolean;
+interface PlexusNode3D {
+  x: number; // -1..1
+  y: number; // -1..1
+  z: number; // -1..1
+  vx: number;
+  vy: number;
+  vz: number;
+  baseSize: number;
+  flare: boolean;
+  entry?: OverallLeaderboardEntry;
+  isMe?: boolean;
   color: string;
-  idx: number;
 }
 
 /**
- * Dedicated full-viewport 2.5D Interactive Quantum Neural Grid.
- * Every player is an extruded 2.5D Neuron Core on a living silicon plane,
- * with live electrons and electric currents surging between neurons.
- * Hover to inspect, click your own neuron to emit a grid pulse, or click a rival to 1v1 challenge.
+ * Futuristic 3D Plexus Neural Constellation for the OVERCLOCK Quantum Neural Grid.
+ * Combines a living 3D triangulated neural mesh with glowing starburst flares,
+ * surging electron currents, and clickable Top Player Super-Neurons.
  */
 export function QuantumNeuralMap({
   entries,
@@ -46,60 +48,111 @@ export function QuantumNeuralMap({
   const totalPower = Math.max(1, top.reduce((acc, e) => acc + e.powerScore, 0));
   const maxScore = Math.max(1, ...top.map((e) => e.powerScore));
 
-  // Build deterministic 2.5D layout on the isometric plane
-  const neuronsRef = useRef<PlacedNeuron[]>([]);
-  neuronsRef.current = top.map((entry, idx) => {
-    let nx = 0;
-    let ny = 0;
-    if (idx > 0 && idx <= 4) {
-      const a = ((idx - 1) / 4) * Math.PI * 2 + 0.45;
-      nx = Math.cos(a) * 0.42;
-      ny = Math.sin(a) * 0.42;
-    } else if (idx > 4) {
-      const a = ((idx - 5) / Math.max(1, top.length - 5)) * Math.PI * 2 + 0.15;
-      nx = Math.cos(a) * 0.82;
-      ny = Math.sin(a) * 0.78;
-    }
-    const ratio = Math.max(0.25, entry.powerScore / maxScore);
-    const isMe = Boolean(
-      currentUsername && entry.username.toLowerCase() === currentUsername.toLowerCase()
-    );
-    const color =
-      idx === 0 ? '#FFB800' : isMe ? '#00F0FF' : idx <= 2 ? '#00FF88' : '#38BDF8';
-    return {
-      entry,
-      nx,
-      ny,
-      radius: idx === 0 ? 22 : 11 + ratio * 9,
-      height: idx === 0 ? 34 : 14 + ratio * 18,
-      isMe,
-      color,
-      idx,
-    };
-  });
-
-  // Track screen positions for accurate click/hover picking
-  const screenNodesRef = useRef<Array<{ neuron: PlacedNeuron; sx: number; sy: number; r: number }>>(
-    []
-  );
+  const screenPlayersRef = useRef<
+    Array<{ entry: OverallLeaderboardEntry; isMe: boolean; sx: number; sy: number; r: number }>
+  >([]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     let rafId = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    let smoothX = 0;
-    let smoothY = 0;
+    let targetRotX = 0;
+    let targetRotY = 0;
+    let rotX = 0;
+    let rotY = 0;
 
     const onMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect();
-      pointerX = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
-      pointerY = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+      targetRotY = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 0.65;
+      targetRotX = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 0.45;
     };
     canvas.addEventListener('pointermove', onMove, { passive: true });
 
+    // Deterministic pseudo-random helper
+    const seeded = (n: number) => {
+      const s = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+      return s - Math.floor(s);
+    };
+
+    // 1. Create Player Super-Neurons in 3D space
+    const nodes: PlexusNode3D[] = top.map((entry, idx) => {
+      const ratio = Math.max(0.3, entry.powerScore / maxScore);
+      const isMe = Boolean(
+        currentUsername && entry.username.toLowerCase() === currentUsername.toLowerCase()
+      );
+      const theta = idx === 0 ? 0 : idx * 2.39996; // golden angle spiral
+      const dist = idx === 0 ? 0.04 : 0.28 + (idx / Math.max(1, top.length)) * 0.54;
+      const z = idx === 0 ? 0.35 : (seeded(idx * 13 + 7) - 0.5) * 0.7;
+      return {
+        x: Math.cos(theta) * dist,
+        y: Math.sin(theta) * dist * 0.78,
+        z,
+        vx: (seeded(idx * 3 + 1) - 0.5) * 0.018,
+        vy: (seeded(idx * 5 + 2) - 0.5) * 0.018,
+        vz: (seeded(idx * 7 + 3) - 0.5) * 0.014,
+        baseSize: idx === 0 ? 7.5 : 4.2 + ratio * 3.0,
+        flare: true,
+        entry,
+        isMe,
+        color: idx === 0 ? '#FFB800' : isMe ? '#00F0FF' : '#38BDF8',
+      };
+    });
+
+    // 2. Create 64 ambient 3D plexus constellation micro-neurons
+    const ambientCount = 64;
+    for (let i = 0; i < ambientCount; i++) {
+      const k = i + 50;
+      nodes.push({
+        x: (seeded(k * 11) - 0.5) * 1.9,
+        y: (seeded(k * 17) - 0.5) * 1.65,
+        z: (seeded(k * 23) - 0.5) * 1.4,
+        vx: (seeded(k * 29) - 0.5) * 0.032,
+        vy: (seeded(k * 31) - 0.5) * 0.032,
+        vz: (seeded(k * 37) - 0.5) * 0.025,
+        baseSize: 1.4 + seeded(k * 41) * 2.1,
+        flare: i % 5 === 0,
+        color: i % 6 === 0 ? '#00FF88' : i % 3 === 0 ? '#7DD3FC' : '#00F0FF',
+      });
+    }
+
+    let lastTime = performance.now();
+
+    const drawStarFlare = (
+      ctx: CanvasRenderingContext2D,
+      sx: number,
+      sy: number,
+      r: number,
+      color: string,
+      alpha: number
+    ) => {
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, r * 3.6);
+      g.addColorStop(0, '#FFFFFF');
+      g.addColorStop(0.25, color);
+      g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(sx, sy, r * 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Razor-sharp 4-point futuristic lens flare cross
+      ctx.strokeStyle = '#E0F7FF';
+      ctx.lineWidth = 0.9;
+      const ray = r * 2.4;
+      ctx.beginPath();
+      ctx.moveTo(sx - ray, sy);
+      ctx.lineTo(sx + ray, sy);
+      ctx.moveTo(sx, sy - ray);
+      ctx.lineTo(sx, sy + ray);
+      ctx.stroke();
+      ctx.restore();
+    };
+
     const render = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) * 0.001);
+      lastTime = now;
+
       const parent = canvas.parentElement;
       if (!parent) return;
       const rect = parent.getBoundingClientRect();
@@ -121,216 +174,163 @@ export function QuantumNeuralMap({
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      smoothX += (pointerX - smoothX) * 0.08;
-      smoothY += (pointerY - smoothY) * 0.08;
-
       const t = now * 0.001;
-      const cx = w * 0.5 - smoothX * 16;
-      const cy = h * 0.53 - smoothY * 10;
-      const rx = Math.min(w * 0.44, 340);
-      const ry = Math.min(h * 0.36, 175);
+      rotY += (targetRotY + Math.sin(t * 0.25) * 0.14 - rotY) * 0.05;
+      rotX += (targetRotX + Math.cos(t * 0.2) * 0.08 - rotX) * 0.05;
+
+      const cosY = Math.cos(rotY);
+      const sinY = Math.sin(rotY);
+      const cosX = Math.cos(rotX);
+      const sinX = Math.sin(rotX);
 
       ctx.save();
       ctx.scale(dpr, dpr);
 
-      // 1. Deep Obsidian Quantum Field Backdrop
-      const bg = ctx.createRadialGradient(cx, cy, 10, cx, cy, Math.max(w, h) * 0.65);
-      bg.addColorStop(0, '#0E1A2E');
-      bg.addColorStop(0.55, '#070C16');
-      bg.addColorStop(1, '#04060B');
+      // 1. Deep Futuristic Teal-Obsidian Void (matches reference artwork)
+      const bg = ctx.createRadialGradient(w * 0.5, h * 0.5, 10, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+      bg.addColorStop(0, '#061B26');
+      bg.addColorStop(0.5, '#030E15');
+      bg.addColorStop(1, '#01060A');
       ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
-      // 2. 2.5D Isometric Silicon Grid Plane
-      ctx.strokeStyle = 'rgba(0, 240, 255, 0.08)';
-      ctx.lineWidth = 1;
-      const gridLines = 8;
-      for (let i = -gridLines; i <= gridLines; i++) {
-        const u = i / gridLines;
-        // Isometric diamond lines
-        const x0 = cx + (u - 1) * rx * 0.72;
-        const y0 = cy + (u + 1) * ry * 0.72;
-        const x1 = cx + (u + 1) * rx * 0.72;
-        const y1 = cy + (u - 1) * ry * 0.72;
+      // Pulse wave if player triggered Emit Grid Pulse
+      const pulseAge = pulseTimeRef.current > 0 ? (now - pulseTimeRef.current) / 1100 : -1;
+      if (pulseAge >= 0 && pulseAge < 1) {
+        const pr = Math.max(w, h) * 0.65 * pulseAge;
         ctx.beginPath();
-        ctx.moveTo(x0, y0);
-        ctx.lineTo(x1, y1);
-        ctx.stroke();
-
-        const x2 = cx + (-1 - u) * rx * 0.72;
-        const y2 = cy + (-1 + u) * ry * 0.72;
-        const x3 = cx + (1 - u) * rx * 0.72;
-        const y3 = cy + (1 + u) * ry * 0.72;
-        ctx.beginPath();
-        ctx.moveTo(x2, y2);
-        ctx.lineTo(x3, y3);
+        ctx.arc(w * 0.5, h * 0.5, pr, 0, Math.PI * 2);
+        ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - pulseAge) * 0.65})`;
+        ctx.lineWidth = 2;
         ctx.stroke();
       }
 
-      // Concentric 2.5D energy rings
-      [0.42, 0.82].forEach((scale, idx) => {
-        ctx.beginPath();
-        ctx.ellipse(cx, cy, rx * scale, ry * scale, 0, 0, Math.PI * 2);
-        ctx.strokeStyle = idx === 0 ? 'rgba(0, 240, 255, 0.18)' : 'rgba(56, 189, 248, 0.10)';
-        ctx.setLineDash([4, 6]);
-        ctx.stroke();
-        ctx.setLineDash([]);
+      // 2. Update gentle 3D drift & project all nodes into 2D perspective
+      const fov = Math.min(w, h) * 0.78;
+      const projected = nodes.map((n) => {
+        n.x += n.vx * dt;
+        n.y += n.vy * dt;
+        n.z += n.vz * dt;
+        const limX = n.entry ? 0.88 : 1.05;
+        const limY = n.entry ? 0.78 : 0.92;
+        if (n.x > limX || n.x < -limX) n.vx *= -1;
+        if (n.y > limY || n.y < -limY) n.vy *= -1;
+        if (n.z > 0.75 || n.z < -0.75) n.vz *= -1;
+
+        // 3D rotation
+        const rx = n.x * cosY - n.z * sinY;
+        const rz1 = n.x * sinY + n.z * cosY;
+        const ry = n.y * cosX - rz1 * sinX;
+        const rz = n.y * sinX + rz1 * cosX;
+
+        const perspective = 2.4 / (2.4 - rz);
+        const sx = w * 0.5 + rx * fov * 0.58 * perspective;
+        const sy = h * 0.5 + ry * fov * 0.52 * perspective;
+        const depthAlpha = Math.max(0.22, Math.min(1, (rz + 1.1) / 1.85));
+        return { node: n, sx, sy, rz, perspective, depthAlpha };
       });
 
-      // Expanding pulse ring when player clicks their own neuron
-      if (pulseTimeRef.current > 0) {
-        const age = (now - pulseTimeRef.current) / 900;
-        if (age < 1) {
+      // 3. Draw 3D Plexus Connections & Gliding Electrons between close nodes
+      const linkDist = Math.min(w, h) * 0.24;
+      const linkDistSq = linkDist * linkDist;
+      let electronCounter = 0;
+
+      for (let i = 0; i < projected.length; i++) {
+        const a = projected[i];
+        for (let j = i + 1; j < projected.length; j++) {
+          const b = projected[j];
+          const dx = a.sx - b.sx;
+          const dy = a.sy - b.sy;
+          const dSq = dx * dx + dy * dy;
+          if (dSq > linkDistSq) continue;
+
+          const dist = Math.sqrt(dSq);
+          const prox = 1 - dist / linkDist;
+          const isPlayerLink = Boolean(a.node.entry || b.node.entry);
+          const alpha = prox * Math.min(a.depthAlpha, b.depthAlpha) * (isPlayerLink ? 0.55 : 0.34);
+
+          ctx.strokeStyle =
+            a.node.isMe || b.node.isMe
+              ? `rgba(0, 240, 255, ${Math.min(0.85, alpha * 1.45).toFixed(3)})`
+              : `rgba(125, 211, 252, ${alpha.toFixed(3)})`;
+          ctx.lineWidth = isPlayerLink ? 1.15 : 0.7;
           ctx.beginPath();
-          ctx.ellipse(cx, cy, rx * (0.1 + age * 1.1), ry * (0.1 + age * 1.1), 0, 0, Math.PI * 2);
-          ctx.strokeStyle = `rgba(0, 240, 255, ${(1 - age) * 0.75})`;
-          ctx.lineWidth = 2.5;
+          ctx.moveTo(a.sx, a.sy);
+          ctx.lineTo(b.sx, b.sy);
+          ctx.stroke();
+
+          // Live surging electrons traveling along key synaptic filaments
+          if ((isPlayerLink || (i + j) % 9 === 0) && electronCounter < 36) {
+            electronCounter++;
+            const speed = 0.28 + ((i * 7 + j) % 5) * 0.09;
+            const p = (t * speed + (i + j) * 0.13) % 1;
+            const ex = a.sx + (b.sx - a.sx) * p;
+            const ey = a.sy + (b.sy - a.sy) * p;
+            ctx.fillStyle = a.node.isMe || b.node.isMe ? '#00F0FF' : '#E0F7FF';
+            ctx.globalAlpha = Math.min(1, alpha * 2.2);
+            ctx.beginPath();
+            ctx.arc(ex, ey, isPlayerLink ? 1.8 : 1.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+
+      // 4. Draw Nodes back-to-front by Z depth
+      projected.sort((a, b) => a.rz - b.rz);
+      const nextHits: Array<{
+        entry: OverallLeaderboardEntry;
+        isMe: boolean;
+        sx: number;
+        sy: number;
+        r: number;
+      }> = [];
+
+      for (const item of projected) {
+        const { node, sx, sy, perspective, depthAlpha } = item;
+        const r = node.baseSize * perspective;
+
+        if (node.flare || node.entry) {
+          drawStarFlare(ctx, sx, sy, r, node.color, depthAlpha * (node.entry ? 0.95 : 0.65));
+        }
+
+        // Core neuron dot
+        ctx.beginPath();
+        ctx.arc(sx, sy, r, 0, Math.PI * 2);
+        ctx.fillStyle = node.entry ? '#FFFFFF' : node.color;
+        ctx.globalAlpha = depthAlpha;
+        ctx.fill();
+        if (node.entry) {
+          ctx.strokeStyle = node.color;
+          ctx.lineWidth = 2;
           ctx.stroke();
         }
-      }
+        ctx.globalAlpha = 1;
 
-      const placed = neuronsRef.current.map((n) => ({
-        neuron: n,
-        baseX: cx + n.nx * rx,
-        baseY: cy + n.ny * ry,
-      }));
+        // Player label
+        if (node.entry) {
+          const shortName =
+            node.entry.username.length > 11
+              ? `${node.entry.username.slice(0, 10)}…`
+              : node.entry.username;
+          ctx.font = node.isMe
+            ? '700 10.5px ui-monospace, monospace'
+            : '600 9.5px ui-monospace, monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = node.isMe ? '#00F0FF' : '#E2E8F0';
+          ctx.fillText(`#${node.entry.rank} ${shortName}`, sx, sy + r + 13);
 
-      // 3. Synaptic Conduits + Live Surging Electrons & Electric Current
-      const links: Array<[number, number]> = [];
-      for (let i = 1; i < placed.length; i++) {
-        if (i <= 4) {
-          links.push([0, i]);
-          if (i < 4) links.push([i, i + 1]);
-          else links.push([4, 1]);
-        } else {
-          const parentIdx = ((i - 5) % Math.min(4, Math.max(1, placed.length - 1))) + 1;
-          links.push([parentIdx < placed.length ? parentIdx : 0, i]);
+          nextHits.push({
+            entry: node.entry,
+            isMe: Boolean(node.isMe),
+            sx,
+            sy,
+            r: r + 14,
+          });
         }
       }
 
-      for (let li = 0; li < links.length; li++) {
-        const [aIdx, bIdx] = links[li];
-        const a = placed[aIdx];
-        const b = placed[bIdx];
-        if (!a || !b) continue;
-
-        // Base synaptic conduit
-        ctx.strokeStyle =
-          a.neuron.isMe || b.neuron.isMe
-            ? 'rgba(0, 240, 255, 0.36)'
-            : 'rgba(56, 189, 248, 0.16)';
-        ctx.lineWidth = a.neuron.isMe || b.neuron.isMe ? 1.6 : 1.1;
-        ctx.beginPath();
-        ctx.moveTo(a.baseX, a.baseY);
-        ctx.lineTo(b.baseX, b.baseY);
-        ctx.stroke();
-
-        // Subtle electric arc shimmer
-        const mx = (a.baseX + b.baseX) * 0.5 + Math.sin(t * 7 + li * 2.1) * 3;
-        const my = (a.baseY + b.baseY) * 0.5 - 6 + Math.cos(t * 6 + li) * 2;
-        ctx.strokeStyle =
-          li % 3 === 0 ? 'rgba(0, 255, 136, 0.24)' : 'rgba(0, 240, 255, 0.22)';
-        ctx.lineWidth = 0.9;
-        ctx.beginPath();
-        ctx.moveTo(a.baseX, a.baseY - a.neuron.height * 0.5);
-        ctx.quadraticCurveTo(mx, my, b.baseX, b.baseY - b.neuron.height * 0.5);
-        ctx.stroke();
-
-        // 2 fast electrons gliding along each conduit in opposite directions
-        for (let eIdx = 0; eIdx < 2; eIdx++) {
-          const speed = 0.34 + ((li + eIdx) % 4) * 0.08;
-          const rawP = (t * speed + li * 0.19 + eIdx * 0.5) % 1;
-          const p = eIdx === 0 ? rawP : 1 - rawP;
-          const ex = a.baseX + (b.baseX - a.baseX) * p;
-          const ey = a.baseY + (b.baseY - a.baseY) * p;
-
-          const eGlow = ctx.createRadialGradient(ex, ey, 0, ex, ey, 7);
-          const eColor = eIdx === 0 ? '#00F0FF' : li % 2 === 0 ? '#00FF88' : '#FFB800';
-          eGlow.addColorStop(0, eColor);
-          eGlow.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = eGlow;
-          ctx.beginPath();
-          ctx.arc(ex, ey, 7, 0, Math.PI * 2);
-          ctx.fill();
-
-          ctx.fillStyle = '#FFFFFF';
-          ctx.beginPath();
-          ctx.arc(ex, ey, 1.7, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      // 4. Draw 2.5D Extruded Isometric Neurons sorted back-to-front by baseY
-      const sorted = [...placed].sort((a, b) => a.baseY - b.baseY);
-      const nextScreenNodes: Array<{ neuron: PlacedNeuron; sx: number; sy: number; r: number }> = [];
-
-      for (const item of sorted) {
-        const { neuron, baseX, baseY } = item;
-        const bob = Math.sin(t * 2.2 + neuron.idx * 1.1) * 2.5;
-        const topY = baseY - neuron.height + bob;
-        const r = neuron.radius;
-        const ryNode = r * 0.55;
-
-        // Ground shadow / territory ring
-        ctx.beginPath();
-        ctx.ellipse(baseX, baseY, r * 1.45, ryNode * 1.45, 0, 0, Math.PI * 2);
-        ctx.fillStyle = `${neuron.color}1C`;
-        ctx.fill();
-        ctx.strokeStyle = `${neuron.color}55`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-
-        // Extruded 2.5D vertical core pillar
-        const pillarGrad = ctx.createLinearGradient(baseX - r, topY, baseX + r, baseY);
-        pillarGrad.addColorStop(0, `${neuron.color}44`);
-        pillarGrad.addColorStop(0.5, 'rgba(10, 18, 34, 0.92)');
-        pillarGrad.addColorStop(1, 'rgba(5, 9, 18, 0.96)');
-        ctx.fillStyle = pillarGrad;
-        ctx.beginPath();
-        ctx.moveTo(baseX - r, topY);
-        ctx.lineTo(baseX - r, baseY);
-        ctx.ellipse(baseX, baseY, r, ryNode, 0, Math.PI, 0, true);
-        ctx.lineTo(baseX + r, topY);
-        ctx.closePath();
-        ctx.fill();
-
-        // Top glowing neuron cap
-        ctx.beginPath();
-        ctx.ellipse(baseX, topY, r, ryNode, 0, 0, Math.PI * 2);
-        ctx.fillStyle = '#0A1426';
-        ctx.fill();
-        ctx.strokeStyle = neuron.color;
-        ctx.lineWidth = neuron.isMe || neuron.idx === 0 ? 2.2 : 1.5;
-        ctx.stroke();
-
-        // Inner pulsing energy core orb
-        const orbGrad = ctx.createRadialGradient(baseX, topY, 1, baseX, topY, r * 0.75);
-        orbGrad.addColorStop(0, '#FFFFFF');
-        orbGrad.addColorStop(0.45, neuron.color);
-        orbGrad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = orbGrad;
-        ctx.beginPath();
-        ctx.ellipse(baseX, topY, r * 0.72, ryNode * 0.72, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // Rank + username label
-        ctx.font = '700 10px ui-monospace, monospace';
-        ctx.textAlign = 'center';
-        ctx.fillStyle = '#FFFFFF';
-        ctx.fillText(`#${neuron.entry.rank}`, baseX, topY - ryNode - 5);
-
-        const shortName =
-          neuron.entry.username.length > 11
-            ? `${neuron.entry.username.slice(0, 10)}…`
-            : neuron.entry.username;
-        ctx.font = neuron.isMe ? '700 10px ui-monospace, monospace' : '500 9.5px ui-monospace, monospace';
-        ctx.fillStyle = neuron.isMe ? '#00F0FF' : '#CBD5E1';
-        ctx.fillText(shortName, baseX, baseY + ryNode + 13);
-
-        nextScreenNodes.push({ neuron, sx: baseX, sy: (topY + baseY) * 0.5, r: r + 10 });
-      }
-
-      screenNodesRef.current = nextScreenNodes;
+      screenPlayersRef.current = nextHits;
       ctx.restore();
       rafId = requestAnimationFrame(render);
     };
@@ -340,7 +340,7 @@ export function QuantumNeuralMap({
       cancelAnimationFrame(rafId);
       canvas.removeEventListener('pointermove', onMove);
     };
-  }, []);
+  }, [currentUsername, maxScore, top.length]);
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
@@ -349,14 +349,13 @@ export function QuantumNeuralMap({
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
 
-    // Pick closest neuron within hit radius
-    let hit: PlacedNeuron | null = null;
+    let hit: { entry: OverallLeaderboardEntry; isMe: boolean } | null = null;
     let bestDist = Infinity;
-    for (const item of screenNodesRef.current) {
+    for (const item of screenPlayersRef.current) {
       const d = Math.hypot(x - item.sx, y - item.sy);
-      if (d <= item.r + 12 && d < bestDist) {
+      if (d <= item.r && d < bestDist) {
         bestDist = d;
-        hit = item.neuron;
+        hit = { entry: item.entry, isMe: item.isMe };
       }
     }
 
@@ -365,6 +364,9 @@ export function QuantumNeuralMap({
       if (hit.isMe) {
         pulseTimeRef.current = performance.now();
       }
+    } else {
+      // Clicking empty space also sends a subtle neural pulse
+      pulseTimeRef.current = performance.now();
     }
   };
 
@@ -386,7 +388,7 @@ export function QuantumNeuralMap({
       exit={{ opacity: 0 }}
       transition={{ duration: 0.16 }}
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#040710]/90 backdrop-blur-md p-2.5 sm:p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-[#01060A]/90 backdrop-blur-md p-2.5 sm:p-4"
     >
       <motion.div
         role="dialog"
@@ -399,15 +401,15 @@ export function QuantumNeuralMap({
         className="w-full max-w-3xl h-[88vh] max-h-[680px] rounded-2xl cyber-panel overflow-hidden flex flex-col"
       >
         {/* Top Header */}
-        <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800/80 bg-[#080D18]">
+        <div className="shrink-0 flex items-center justify-between gap-2 px-4 py-3 border-b border-slate-800/80 bg-[#040B12]">
           <div className="flex items-center gap-2.5 min-w-0">
             <Zap className="w-4 h-4 text-[#00F0FF] shrink-0" />
             <div className="min-w-0">
               <h2 className="font-display text-sm sm:text-base font-bold text-white tracking-tight truncate">
-                QUANTUM NEURAL GRID · 2.5D LIVE MAP
+                QUANTUM NEURAL GRID · 3D PLEXUS
               </h2>
               <p className="font-mono text-[10px] text-slate-400 truncate">
-                {top.length} Active Neurons · Click any neuron to inspect or challenge 1v1
+                {top.length} Player Super-Neurons · Move cursor to orbit · Click any neuron
               </p>
             </div>
           </div>
@@ -421,24 +423,18 @@ export function QuantumNeuralMap({
           </button>
         </div>
 
-        {/* Interactive 2.5D Canvas Viewport */}
-        <div className="relative flex-1 min-h-0 w-full bg-[#050810]">
-          {top.length === 0 ? (
-            <div className="h-full flex items-center justify-center p-6 text-center font-mono text-xs text-slate-400">
-              Complete any module to ignite your Neuron in the Quantum Grid!
-            </div>
-          ) : (
-            <canvas
-              ref={canvasRef}
-              onClick={handleCanvasClick}
-              className="w-full h-full block cursor-pointer"
-            />
-          )}
+        {/* Interactive 3D Plexus Canvas Viewport */}
+        <div className="relative flex-1 min-h-0 w-full bg-[#01060A]">
+          <canvas
+            ref={canvasRef}
+            onClick={handleCanvasClick}
+            className="w-full h-full block cursor-crosshair"
+          />
         </div>
 
         {/* Bottom Selected Neuron Telemetry Bar */}
         {activeEntry && activeLvl && (
-          <div className="shrink-0 px-4 py-3 border-t border-slate-800/80 bg-[#080D18] flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
+          <div className="shrink-0 px-4 py-3 border-t border-slate-800/80 bg-[#040B12] flex flex-wrap items-center justify-between gap-3 font-mono text-xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <span className="px-2 py-0.5 rounded bg-[#00F0FF]/15 border border-[#00F0FF]/40 text-[#00F0FF] font-bold">
                 #{activeEntry.rank}
